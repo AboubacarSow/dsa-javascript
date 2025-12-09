@@ -93,6 +93,7 @@ const topologicalSort = (edges)=>{
   const adjacencyList = {};
   const sortedGraph = [];
   const visitedSet = new Set();
+  const ancestorsSet = new Set();
 
   //convert edges list to adjacency list
   for(let [from, to] of edges){
@@ -109,7 +110,16 @@ const topologicalSort = (edges)=>{
     const children = node.children;
     for(let child of children){
       // recursive depth first search 
+      if(ancestorsSet.has(child)){
+        throw new Error('Graph is not a DAG - it has at least one cycle');
+      }
+      ancestorsSet.add(child);
       visit(child);
+      //backtrack
+      for(let ancestor of ancestorsSet){
+        if(ancestor === child) break;
+        ancestorsSet.delete(ancestor);
+      }
     }
     sortedGraph.unshift(value);
   }
@@ -136,6 +146,11 @@ const courses = [
     ['C', 'J'],
     ['B', 'J'],
     ['J', 'K']
+]
+const coursesWithCycle = [
+    ['A', 'B'],
+    ['B', 'C'],
+    ['C', 'A'],
 ]
 const adjacencyList = {
   A: ["B", "C"],
@@ -187,4 +202,4 @@ console.log("======== Breadth First Search =========");
 console.log("======== Topological Sort - edges =========");
 console.log(topologicalSort(courses));
 console.log("======== Topological Sort - courses =========");
-console.log(topologicalSort(courses));
+console.log(topologicalSort(coursesWithCycle));
