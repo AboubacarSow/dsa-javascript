@@ -96,7 +96,7 @@ cd dsa-javascript/src
 
 ### 2. Run any implementation
 ```sh
-node tree.js 
+node trees/tree.js 
 ```
 
 
