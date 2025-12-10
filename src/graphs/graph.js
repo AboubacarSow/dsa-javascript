@@ -1,4 +1,8 @@
-class Vertix {
+import depthFirstSearch from './depthFirstSearch.js';
+import breadthFirstSearch from './breadthFirstSearch.js';
+import topologicalSort from './topologicalSort.js';
+
+export default class Vertix {
   constructor(val) {
     this.value = val;
     this.children = [];
@@ -34,102 +38,17 @@ class Graph {
   }
 }
 
-function depthFirstSearch(list, target) {
-  const visitedSet = new Set();
-  const traverse = (node) => {
-    if (visitedSet.has(node)) return false;
-    // check operation performed in here
-    if (node === target) return true;
-    // do not forget to add the current in visitedSet node
-    visitedSet.add(node);
-    const children = adjacencyList[node];
-    for (let child of children) {
-      if (traverse(child)) {
-        return true;
-      }
-    }
-    return false;
-  };
-  for (let key in list) {
-    if (traverse(key)) {
-      return true;
-    }
-  }
-  return false;
-}
 
 
-const breadthFirstSearch = (list, target) => {
-  const queue = [];
-  const visitedSet = new Set();
 
-  for (let key in list) {
-    if (!visitedSet.has(key)) {
-      queue.push(key);
-    }
-    while (queue.length > 0) {
-      const current = queue.shift();
-      if (current === target) {
-        return true;
-      }
-      for (let neighboor of list[current]) {
-        if (!visitedSet.has(neighboor)) {
-          queue.push(neighboor);
-          visitedSet.add(neighboor);
-        }
-      }
-    }
-  }
 
-  return false;
-};
 
 
 // Topology of a graph can be represented in three ways
 //1. Edges list
 //2. Adjacency list
 //3. Adjacency matrix
-const topologicalSort = (edges)=>{
-  const adjacencyList = {};
-  const sortedGraph = [];
-  const visitedSet = new Set();
-  const ancestorsSet = new Set();
 
-  //convert edges list to adjacency list
-  for(let [from, to] of edges){
-    if(!adjacencyList[from]) adjacencyList[from]=new Vertix(from);
-    if(!adjacencyList[to]) adjacencyList[to]=new Vertix(to);
-    adjacencyList[from].children.push(to);
-  }
-  
-  const visit = (nodevalue)=>{
-    const node = adjacencyList[nodevalue];
-    const {value} = node;
-    if(visitedSet.has(value)) return ;
-    visitedSet.add(value);
-    const children = node.children;
-    for(let child of children){
-      // recursive depth first search 
-      if(ancestorsSet.has(child)){
-        throw new Error('Graph is not a DAG - it has at least one cycle');
-      }
-      ancestorsSet.add(child);
-      visit(child);
-      //backtrack
-      for(let ancestor of ancestorsSet){
-        if(ancestor === child) break;
-        ancestorsSet.delete(ancestor);
-      }
-    }
-    sortedGraph.unshift(value);
-  }
-
-  //Topological sort
-  for(let nodevalue in adjacencyList){
-     visit(nodevalue);
-  }
-  return sortedGraph;
-}
 
 
 
